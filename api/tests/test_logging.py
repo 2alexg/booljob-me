@@ -1,11 +1,13 @@
 import json
 import logging
 
+import httpx
 import pytest
 from pydantic import ValidationError
 
+from bool_api.alerts import TelegramAlerter
 from bool_api.config import Settings
-from bool_api.logging_setup import REDACTED, JsonFormatter, scrub
+from bool_api.logging_setup import REDACTED, JsonFormatter, configure_logging, scrub
 
 
 @pytest.mark.parametrize(
@@ -16,6 +18,10 @@ from bool_api.logging_setup import REDACTED, JsonFormatter, scrub
         ("call +972 50-123-4567", "call [PHONE]"),
         ("call 050-1234567", "call [PHONE]"),
         ("token eyJhbGciOi.eyJzdWIiOi.c2lnbmF0dXJl here", "token [JWT] here"),
+        (
+            "POST https://api.telegram.org/bot123:AB-c_9/getMe",
+            "POST https://api.telegram.org/bot[TOKEN]/getMe",
+        ),
         ("job 42 matched candidate 7", "job 42 matched candidate 7"),
     ],
 )
@@ -60,3 +66,29 @@ def test_api_requires_internal_secret() -> None:
 
     with pytest.raises(RuntimeError, match="BOOL_INTERNAL_SECRET"):
         create_app(Settings(internal_secret=None))
+
+
+@pytest.fixture
+def restore_logging():
+    names = ["", "httpx", "httpcore", "uvicorn", "uvicorn.error", "uvicorn.access"]
+    loggers = [logging.getLogger(n) for n in names]
+    saved = [(lg, lg.level, lg.handlers, lg.propagate) for lg in loggers]
+    yield
+    for lg, level, handlers, propagate in saved:
+        lg.setLevel(level)
+        lg.handlers = handlers
+        lg.propagate = propagate
+
+
+@pytest.mark.parametrize("level", ["INFO", "DEBUG"])
+async def test_sending_an_alert_never_logs_the_bot_token(restore_logging, capsys, level) -> None:
+    configure_logging(level)
+    transport = httpx.MockTransport(lambda r: httpx.Response(200, json={"ok": True}))
+    async with httpx.AsyncClient(transport=transport) as http:
+        await TelegramAlerter("123:SECRET", "1", "staging", http).send("evt")
+        # Even a line that does include the URL is scrubbed.
+        logging.getLogger("x").warning("failed: %s", "https://api.telegram.org/bot123:SECRET/x")
+    out = capsys.readouterr().out
+    assert "failed: " in out
+    assert "SECRET" not in out
+    assert "HTTP Request" not in out
