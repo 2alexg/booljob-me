@@ -1,7 +1,7 @@
 """JSON logging for Cloud Logging, with PII scrubbing.
 
 Every log line passes through `scrub`, which removes emails, Israeli phone
-numbers, and JWTs from free text, and redacts values under sensitive keys.
+numbers, JWTs and Telegram bot tokens from free text, and redacts values under sensitive keys.
 This is a safety net: code should still log IDs, never personal data.
 """
 
@@ -15,6 +15,8 @@ from typing import Any
 REDACTED = "[REDACTED]"
 
 _PATTERNS = [
+    # Telegram puts the bot token in the URL path: /bot<id>:<secret>/method
+    (re.compile(r"\bbot\d+:[\w-]+"), "bot[TOKEN]"),
     (re.compile(r"eyJ[\w-]+\.[\w-]+\.[\w-]+"), "[JWT]"),
     (re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+"), "[EMAIL]"),
     # +972 5X-XXX-XXXX / 05X-XXX-XXXX with optional separators.
@@ -97,6 +99,10 @@ def configure_logging(level: str = "INFO") -> None:
     root = logging.getLogger()
     root.handlers = [handler]
     root.setLevel(level)
+
+    # httpx logs every request URL at INFO, and URLs can carry secrets.
+    for name in ("httpx", "httpcore"):
+        logging.getLogger(name).setLevel(logging.WARNING)
 
     # Route uvicorn's own loggers (including access logs) through the scrubber.
     for name in ("uvicorn", "uvicorn.error", "uvicorn.access"):
