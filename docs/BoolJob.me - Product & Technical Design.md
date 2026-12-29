@@ -209,10 +209,10 @@ EU hosting is a cross-border transfer of Israeli personal data and is covered by
 
 ### C. Locations
 
-* **Localities:** Seeded from the Israeli government localities list (data.gov.il / CBS), with Hebrew and English names, locality code, and district. Spelling variants ("Herzliya", "הרצליה", "Herzliya Pituach") are stored in `locality_aliases`.
-* **Regions:** Product regions (Center, Sharon, North, Haifa, Jerusalem, South, etc.) are a manually maintained mapping from locality to region, because CBS districts don't match how job seekers think (e.g. there is no "Sharon" district).
-* **Coordinates:** Matching uses **locality-level points** (one point per locality), which is precise enough for commute-radius filtering. Points come from the government data if it includes them, otherwise from OpenStreetMap (ODbL, stored with attribution).
-* **Free-text resolution:** Job and candidate locations resolve to a `locality_id` by alias lookup first. Only on a miss is the **Google Geocoding API** called, and its result is mapped to the nearest locality. Bool stores only the `locality_id`, never Google's coordinates, because Google Maps Platform terms do not allow storing coordinates permanently.
+* **Localities:** Seeded from the Israeli government localities list (CBS 2023 file on data.gov.il, 1,221 populated places), with Hebrew and English names, locality code, and district. The inputs and the script that builds the seed migration are described in `supabase/reference/localities/README.md`. Spelling variants ("Herzliya", "הרצליה", "Herzliya Pituach") are stored in `locality_aliases`.
+* **Regions:** Product regions (Center, Sharon, North, Haifa, Jerusalem, South, etc.) are a manually maintained mapping from locality to region, because CBS districts don't match how job seekers think (e.g. there is no "Sharon" district). There are eight: Center, Sharon, Shfela, Jerusalem, Haifa, North, South, Judea & Samaria. The smallest has about 500,000 residents, so a region alone does not identify a candidate.
+* **Coordinates:** Matching uses **locality-level points** (one point per locality), which is precise enough for commute-radius filtering. Points come from the government data, which has one for every populated locality, so OpenStreetMap is not used.
+* **Free-text resolution:** Job and candidate locations resolve to a `locality_id` by alias lookup first, after `bool_api.locations.normalize_alias`, which also merges full and defective Hebrew spelling (קריית / קרית). A spelling shared by places far apart is left out of the aliases rather than guessed. Only on a miss is the **Google Geocoding API** called, and its result is mapped to the nearest locality. Bool stores only the `locality_id`, never Google's coordinates, because Google Maps Platform terms do not allow storing coordinates permanently.
 * Special values: "Remote", "Israel" (no specific city), and multi-location postings.
 
 ### D. Skills Taxonomy
