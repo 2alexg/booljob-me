@@ -1,0 +1,35 @@
+match,value,region,note
+sub_district,11,jerusalem,Jerusalem and Bet Shemesh
+sub_district,21,north,Zefat
+sub_district,22,north,Kinneret
+sub_district,23,north,Yizre'el
+sub_district,24,north,Akko
+sub_district,25,north,Nazareth
+sub_district,29,north,Golan
+sub_district,31,haifa,Haifa and the Qerayot
+natural_area,321,haifa,Carmel coast
+natural_area,322,haifa,Zikhron Ya'aqov
+natural_area,323,haifa,Wadi Ara
+natural_area,324,sharon,Hadera
+sub_district,41,sharon,Netanya
+natural_area,421,sharon,Kefar Sava and Ra'annana
+natural_area,422,center,Petah Tiqwa
+sub_district,43,shfela,Ramla and Modi'in
+sub_district,44,shfela,Rehovot and Rishon LeZiyyon
+sub_district,51,center,Tel Aviv
+sub_district,52,center,Ramat Gan
+sub_district,53,center,Holon
+sub_district,61,south,Ashdod and Ashqelon
+sub_district,62,south,Be'er Sheva and Elat
+sub_district,71,judea_samaria,
+sub_district,72,judea_samaria,
+sub_district,73,judea_samaria,
+sub_district,74,judea_samaria,
+sub_district,75,judea_samaria,
+sub_district,76,judea_samaria,
+sub_district,77,judea_samaria,
+locality,הרצלייה,sharon,Tel Aviv district but commonly considered Sharon
+locality,רמת השרון,sharon,Same
+locality,כפר שמריהו,sharon,Same
+locality,גליל ים,sharon,Same
+locality,חריש,sharon,Wadi Ara area but commutes with Hadera
