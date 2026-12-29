@@ -36,6 +36,13 @@ def test_ids_pass_through() -> None:
     [
         "dana.cohen@example.com",
         "+972501234567",
+        "0521234567",
+        "052-123-4567",
+        521234567,
+        972521234567,
+        19900131,
+        "Cohen",
+        "dana.cohen",
         "Dana Cohen",
         "דנה כהן",
         "free text with spaces",
@@ -47,6 +54,16 @@ def test_ids_pass_through() -> None:
 )
 def test_personal_data_is_redacted(value) -> None:
     assert format_alert("evt", "staging", {"field": value}).endswith(f"field: {REDACTED}")
+
+
+@pytest.mark.parametrize("value", ["Dana Cohen", "dana@example.com", "דנה", "msg_1\n", 521234567])
+def test_token_fields_still_reject_non_tokens(value) -> None:
+    assert format_alert("evt", "staging", {"message_id": value}).endswith(f"message_id: {REDACTED}")
+
+
+@pytest.mark.parametrize("value", [0, 200, 9_999_999, "11111111-1111-1111-1111-111111111111"])
+def test_counts_and_uuid_strings_pass_in_any_field(value) -> None:
+    assert format_alert("evt", "staging", {"field": value}).endswith(f"field: {value}")
 
 
 @pytest.mark.parametrize("event", ["has space", "dana@example.com", ""])
